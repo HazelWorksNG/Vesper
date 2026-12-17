@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesper — Engineered for Product Velocity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (PURE VANILLA CSS)
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #08090a;
+      --bg-midnight: #0b0d12;
+      --bg-surface: #11131a;
+      --bg-elevated: #161923;
+      --bg-glass: rgba(17, 19, 26, 0.72);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f7f8f8;
+      --text-secondary: #9ba1a6;
+      --text-muted: #687076;
+      --accent-purple: #8b5cf6;
+      --accent-indigo: #6e56cf;
+      --accent-electric: #9900ff;
+      --accent-silver: #c9cdd4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-card: 0 24px 48px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-smooth: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(110, 86, 207, 0.16), transparent 65%),
+                  linear-gradient(180deg, #08090a 0%, #0b0d12 50%, #08090a 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* Subtle noise / grid texture overlay */
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 30%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       2. STICKY GLASSMORPHISM NAVBAR
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 9, 10, 0.72);
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background var(--transition-fast);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #9900ff 0%, #4f46e5 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(153, 0, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 450;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kbd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      transition: all var(--transition-fast);
+    }
+
+    .kbd-trigger:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .kbd-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-silver);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #ffffff 0%, #d8dce3 100%);
+      color: #08090a;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 24px rgba(255, 255, 255, 0.14);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25);
+      filter: brightness(1.03);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       3. HERO SECTION & RADIAL PARALLAX GLOW
+       ========================================================================== */
+    .hero {
+      padding: 88px 0 64px;
+      position: relative;
+      text-align: center;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 820px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(153, 0, 255, 0.24) 0%, rgba(110, 86, 207, 0.12) 40%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.2s ease-out;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--accent-silver);
+      margin-bottom: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-dot {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(153, 0, 255, 0.22);
+      border: 1px solid rgba(153, 0, 255, 0.45);
+      color: #d8b4fe;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.5vw, 4.35rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.07;
+      max-width: 860px;
+      margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 35%, #9ba1a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin: 0 auto 36px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+
+    .hero-cta-group .btn-primary,
+    .hero-cta-group .btn-secondary {
+      padding: 12px 22px;
+      font-size: 14.5px;
+      border-radius: 10px;
+    }
+
+    /* ==========================================================================
+       4. HERO INTERACTIVE WORKSPACE DEMO (LIVE TRIAGE & COMMAND PALETTE)
+       ========================================================================== */
+    .app-window {
+      text-align: left;
+      background: rgba(14, 16, 23, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.85),
+                  0 0 0 1px rgba(255, 255, 255, 0.04),
+                  0 -1px 30px rgba(153, 0, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .win-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .app-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-left: 10px;
+    }
+
+    .app-breadcrumb strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .app-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .view-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+    }
+
+    .view-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.02);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:hover, .filter-pill.active {
+      border-color: rgba(153, 0, 255, 0.5);
+      background: rgba(153, 0, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 410px;
+    }
+
+    .app-sidebar {
+      border-right: 1px solid var(--border-hairline);
+      padding: 16px 12px;
+      background: rgba(8, 9, 10, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+      font-weight: 600;
+    }
+
+    .sidebar-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+      transition: all var(--transition-fast);
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .sidebar-item.active {
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .sidebar-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .count-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .cycle-progress-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .cycle-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6e56cf, #9900ff);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-main {
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+
+    /* Issue List View */
+    .issue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .issue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-hairline);
+      gap: 12px;
+      transition: all var(--transition-fast);
+    }
+
+    .issue-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: var(--border-strong);
+      transform: translateX(2px);
+    }
+
+    .issue-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .status-toggle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .status-toggle:hover {
+      transform: scale(1.12);
+      border-color: var(--accent-purple);
+    }
+
+    .issue-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .issue-title {
+      font-size: 13.5px;
+      font-weight: 450;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .issue-title.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .issue-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .priority-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all var(--transition-fast);
+    }
+
+    .priority-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .prio-urgent { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.1); }
+    .prio-high { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .prio-normal { color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); background: rgba(139, 92, 246, 0.1); }
+
+    /* Board View */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .board-col {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .board-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-bottom: 4px;
+    }
+
+    .board-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+
+    .board-card:hover {
+      border-color: rgba(153, 0, 255, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* Timeline View */
+    .timeline-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-header {
+      display: grid;
+      grid-template-columns: 180px repeat(5, 1fr);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 6px;
+    }
+
+    .timeline-bar {
+      position: absolute;
+      top: 3px;
+      height: 22px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, rgba(110, 86, 207, 0.45), rgba(153, 0, 255, 0.55));
+      border: 1px solid rgba(196, 181, 253, 0.4);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* Quick Add Issue Bar inside Hero Demo */
+    .quick-add-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .quick-add-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .quick-add-input:focus {
+      border-color: var(--accent-purple);
+    }
+
+    /* ==========================================================================
+       5. SECTION HEADERS & BENTO GRID SHOWCASE
+       ========================================================================== */
+    .section {
+      padding: 96px 0;
+      position: relative;
+    }
+
+    .section-header {
+      max-width: 660px;
+      margin-bottom: 52px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c4b5fd;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 25, 35, 0.85) 0%, rgba(14, 16, 23, 0.95) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color var(--transition-smooth), transform var(--transition-smooth);
+    }
+
+    /* Radial Mouse-Tracking Spotlight on Bento Cards */
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(153, 0, 255, 0.14),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .bento-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+
+    .card-header {
+      margin-bottom: 22px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Demo 1: Velocity Chart */
+    .chart-controls {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .scope-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .scope-btn.active {
+      background: rgba(153, 0, 255, 0.25);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .chart-stage {
+      background: rgba(8, 9, 10, 0.55);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+    }
+
+    .chart-stats {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .stat-block span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-block strong {
+      font-size: 20px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .velocity-svg {
+      width: 100%;
+      height: 185px;
+      overflow: visible;
+    }
+
+    .velocity-path {
+      transition: d 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .data-point {
+      cursor: pointer;
+      transition: r 0.2s ease, fill 0.2s ease;
+    }
+
+    .data-point:hover {
+      r: 7;
+      fill: #ffffff;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: #e9d5ff;
+      pointer-events: none;
+    }
+
+    /* Demo 2: Workflow Automation Pipeline */
+    .pipeline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pipeline-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(8, 9, 10, 0.6);
+      border: 1px solid var(--border-hairline);
+      transition: all 0.28s ease;
+    }
+
+    .pipeline-node.running {
+      border-color: #9900ff;
+      box-shadow: 0 0 24px rgba(153, 0, 255, 0.28);
+      background: rgba(153, 0, 255, 0.1);
+    }
+
+    .pipeline-node.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .node-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .node-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .pipeline-connector {
+      width: 2px;
+      height: 12px;
+      background: var(--border-strong);
+      margin-left: 24px;
+    }
+
+    .run-pipeline-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(153, 0, 255, 0.24), rgba(110, 86, 207, 0.24));
+      border: 1px solid rgba(153, 0, 255, 0.45);
+      color: #f3e8ff;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition-fast);
+    }
+
+    .run-pipeline-btn:hover {
+      background: linear-gradient(135deg, rgba(153, 0, 255, 0.36), rgba(110, 86, 207, 0.36));
+    }
+
+    /* Demo 3: Keyboard-First Triage Tester */
+    .shortcut-sandbox {
+      background: rgba(8, 9, 10, 0.6);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sandbox-issue-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .key-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .key-pill-btn:hover, .key-pill-btn.pressed {
+      background: rgba(153, 0, 255, 0.16);
+      border-color: rgba(153, 0, 255, 0.5);
+      color: #fff;
+      transform: scale(0.98);
+    }
+
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    /* Demo 4: Multiplayer Sync & Live Thread */
+    .collab-stage {
+      background: rgba(8, 9, 10, 0.6);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .floating-cursor {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      animation: cursorDrift 6s ease-in-out infinite;
+    }
+
+    @keyframes cursorDrift {
+      0%, 100% { transform: translate(0, 0); }
+      35% { transform: translate(-28px, 12px); }
+      70% { transform: translate(-10px, -6px); }
+    }
+
+    .cursor-tag {
+      background: #9900ff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(153, 0, 255, 0.45);
+    }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 155px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      padding-right: 4px;
+    }
+
+    .thread-msg {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .thread-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       6. COMMAND PALETTE MODAL (CMD/CTRL + K)
+       ========================================================================== */
+    .cmd-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+      z-index: 999;
+    }
+
+    .cmd-overlay.open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .cmd-modal {
+      width: 92%;
+      max-width: 560px;
+      background: #12151e;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(153, 0, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .cmd-list {
+      padding: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+
+    .cmd-item:hover {
+      background: rgba(153, 0, 255, 0.16);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       7. TOAST NOTIFICATION SYSTEM
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #161923;
+      border: 1px solid rgba(153, 0, 255, 0.45);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ==========================================================================
+       8. CTA BANNER & FOOTER
+       ========================================================================== */
+    .cta-panel {
+      position: relative;
+      border-radius: 28px;
+      padding: 72px 32px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(153, 0, 255, 0.22), rgba(14, 16, 23, 0.92) 70%);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 48px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       9. SCROLL-TRIGGERED REVEAL ANIMATIONS
+       ========================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .span-7, .span-5 {
+        grid-column: span 12;
+      }
+      .app-body {
+        grid-template-columns: 1fr;
+      }
+      .app-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .cycle-progress-box {
+        width: 100%;
+      }
+      .timeline-header,
+      .timeline-row {
+        grid-template-columns: 135px 1fr;
+        min-width: 480px;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .kbd-trigger span:not(.kbd-badge) {
+        display: none;
+      }
+      .kbd-trigger {
+        padding: 7px 9px;
+      }
+      .btn-primary,
+      .btn-secondary {
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+      .hero {
+        padding: 52px 0 36px;
+      }
+      .hero-cta-group {
+        margin-bottom: 36px;
+      }
+      .app-topbar {
+        padding: 12px 14px;
+      }
+      .app-breadcrumb {
+        margin-left: 6px;
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      .app-main {
+        padding: 14px;
+      }
+      .issue-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding: 10px 12px;
+      }
+      .issue-title {
+        white-space: normal;
+      }
+      .issue-right {
+        width: 100%;
+        justify-content: flex-end;
+        padding-left: 34px;
+      }
+      .quick-add-bar,
+      .thread-form {
+        flex-direction: column;
+      }
+      .section {
+        padding: 64px 0;
+      }
+      .bento-card {
+        padding: 20px;
+        border-radius: 20px;
+      }
+      .card-title-row {
+        flex-wrap: wrap;
+      }
+      .chart-stats {
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .chart-tooltip {
+        position: static;
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+      .key-grid {
+        grid-template-columns: 1fr;
+      }
+      .cta-panel {
+        padding: 44px 20px;
+        border-radius: 22px;
+      }
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Grid -->
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       STICKY GLASSMORPHISM NAVBAR
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </span>
+        <span>Vesper</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workspace-demo" class="nav-link">Interactive Demo</a>
+        <a href="#features" class="nav-link">Capabilities</a>
+        <a href="#workflows" class="nav-link">Automations</a>
+        <a href="#cta" class="nav-link">Changelog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="kbd-trigger" id="openCmdBtn" aria-label="Open Command Palette">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Command</span>
+          <span class="kbd-badge">⌘K</span>
+        </button>
+        <a href="#cta" class="btn-primary">Start Building</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         HERO SECTION + LIVE WORKSPACE DEMO
+         ====================================================================== -->
+    <section class="hero" id="workspace-demo">
+      <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="pill-badge reveal">
+          <span class="pill-dot">Vesper 3.4</span>
+          <span>Zero-latency sync engine &amp; AI triage pipelines</span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          Software planning built for<br />high-velocity product teams
+        </h1>
+
+        <p class="hero-subtitle reveal">
+          Streamline issues, sprints, and automated engineering workflows in an obsidian workspace designed for keyboard-first speed. Click anywhere below to test Vesper live.
+        </p>
+
+        <div class="hero-cta-group reveal">
+          <button type="button" class="btn-primary" id="heroCmdTrigger">
+            <span>Launch Command Palette</span>
+            <span class="kbd-badge" style="background: rgba(0,0,0,0.12); color: #08090a;">⌘K</span>
+          </button>
+          <a href="#features" class="btn-secondary">
+            <span>Explore Bento Demos</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- LIVE INTERACTIVE WORKSPACE DEMO -->
+        <div class="app-window reveal" aria-label="Interactive Vesper Workspace Demo">
+          <div class="app-topbar">
+            <div style="display:flex; align-items:center;">
+              <div class="window-controls" aria-hidden="true">
+                <span class="win-dot"></span>
+                <span class="win-dot"></span>
+                <span class="win-dot"></span>
+              </div>
+              <div class="app-breadcrumb">
+                <span>Core Platform</span>
+                <span>/</span>
+                <strong>Cycle 24 · Realtime Engine</strong>
+              </div>
+            </div>
+
+            <div class="app-toolbar">
+              <button type="button" class="filter-pill" id="filterHighBtn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span>High Priority Only</span>
+              </button>
+
+              <div class="view-switcher" role="tablist" aria-label="Workspace View">
+                <button type="button" class="view-btn active" data-view="list" role="tab" aria-selected="true">List</button>
+                <button type="button" class="view-btn" data-view="board" role="tab" aria-selected="false">Board</button>
+                <button type="button" class="view-btn" data-view="timeline" role="tab" aria-selected="false">Timeline</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-body">
+            <!-- Sidebar -->
+            <aside class="app-sidebar">
+              <div>
+                <div class="sidebar-section-title">Views</div>
+                <button type="button" class="sidebar-item active" data-filter-status="all">
+                  <span class="sidebar-item-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                    <span>All Issues</span>
+                  </span>
+                  <span class="count-chip" id="countAll">5</span>
+                </button>
+                <button type="button" class="sidebar-item" data-filter-status="in-progress">
+                  <span class="sidebar-item-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>In Progress</span>
+                  </span>
+                  <span class="count-chip" id="countProgress">2</span>
+                </button>
+                <button type="button" class="sidebar-item" data-filter-status="done">
+                  <span class="sidebar-item-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>Completed</span>
+                  </span>
+                  <span class="count-chip" id="countDone">1</span>
+                </button>
+              </div>
+
+              <div class="cycle-progress-box">
+                <div class="cycle-meta">
+                  <span style="color: var(--text-secondary);">Cycle 24 Velocity</span>
+                  <strong id="cyclePct" style="font-family: var(--font-mono); color: #d8b4fe;">20%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="cycleProgressBar" style="width: 20%;"></div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main Interactive Task Area -->
+            <div class="app-main">
+              <div id="workspaceContainer"></div>
+
+              <form class="quick-add-bar" id="quickAddForm">
+                <input
+                  type="text"
+                  class="quick-add-input"
+                  id="quickAddInput"
+                  placeholder="Create a new issue in Cycle 24 (e.g., Optimize WebGL shader cache)..."
+                  aria-label="New issue title"
+                />
+                <button type="submit" class="btn-primary">Add Issue</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BENTO GRID INTERACTIVE FEATURE SHOWCASE
+         ====================================================================== -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>Interactive Capabilities</span>
+          </div>
+          <h2 class="section-title">Crafted for precision at every layer</h2>
+          <p class="section-desc">
+            Every card below is a live interactive micro-environment. Switch sprint scopes, run automated PR pipelines, test keyboard shortcuts, and post multiplayer updates.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- BENTO CARD 1 (LARGE - 7 COLS): REAL-TIME VELOCITY & CYCLE GRAPH -->
+          <article class="bento-card span-7 reveal">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h3 class="card-title">Predictive Cycle Velocity</h3>
+                <div class="chart-controls" role="group" aria-label="Sprint Scope">
+                  <button type="button" class="scope-btn active" data-scope="current">Cycle 24</button>
+                  <button type="button" class="scope-btn" data-scope="q4">Q4 Roadmap</button>
+                  <button type="button" class="scope-btn" data-scope="infra">Core Infra</button>
+                </div>
+              </div>
+              <p class="card-subtitle">
+                Live burn-up telemetry detects scope creep early. Hover data nodes or switch scopes to watch SVG projections morph in real time.
+              </p>
+            </div>
+
+            <div class="chart-stage">
+              <div class="chart-tooltip" id="chartTooltip">Hover a node to inspect</div>
+              <div class="chart-stats">
+                <div class="stat-block">
+                  <span>Throughput</span>
+                  <strong id="statThroughput">94 pts</strong>
+                </div>
+                <div class="stat-block">
+                  <span>Confidence</span>
+                  <strong id="statConfidence" style="color: var(--accent-emerald);">98.2%</strong>
+                </div>
+                <div class="stat-block">
+                  <span>Avg Cycle Time</span>
+                  <strong id="statCycleTime">1.4d</strong>
+                </div>
+              </div>
+
+              <svg class="velocity-svg" viewBox="0 0 540 175" aria-label="Interactive Velocity Chart">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9900ff" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#9900ff" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <!-- Horizontal Reference Gridlines -->
+                <line x1="0" y1="35" x2="540" y2="35" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
+                <line x1="0" y1="85" x2="540" y2="85" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
+                <line x1="0" y1="135" x2="540" y2="135" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
+
+                <!-- Area & Line Paths -->
+                <path id="velocityArea" class="velocity-path" fill="url(#areaGrad)" d="M 10 145 C 90 130, 140 110, 210 92 C 280 74, 350 62, 420 42 C 470 28, 505 22, 530 18 L 530 165 L 10 165 Z" />
+                <path id="velocityLine" class="velocity-path" fill="none" stroke="#b366ff" stroke-width="2.5" stroke-linecap="round" d="M 10 145 C 90 130, 140 110, 210 92 C 280 74, 350 62, 420 42 C 470 28, 505 22, 530 18" />
+
+                <!-- Interactive Nodes -->
+                <g id="velocityNodes"></g>
+              </svg>
+            </div>
+          </article>
+
+          <!-- BENTO CARD 2 (MEDIUM - 5 COLS): WORKFLOW AUTOMATION BUILDER -->
+          <article class="bento-card span-5 reveal" id="workflows">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h3 class="card-title">Git &amp; Slack Automations</h3>
+                <span class="pill-dot">Live Trigger</span>
+              </div>
+              <p class="card-subtitle">
+                Connect pull requests directly to issue states. Trigger a simulated webhook run below.
+              </p>
+            </div>
+
+            <div class="pipeline-box">
+              <div class="pipeline-node" id="pipeNode1">
+                <div class="node-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2">
+                    <circle cx="18" cy="18" r="3"></circle>
+                    <circle cx="6" cy="6" r="3"></circle>
+                    <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                    <line x1="6" y1="9" x2="6" y2="21"></line>
+                  </svg>
+                  <span>When PR <strong>#418</strong> merged</span>
+                </div>
+                <span class="node-badge" id="pipeStatus1">TRIGGER</span>
+              </div>
+
+              <div class="pipeline-connector" aria-hidden="true"></div>
+
+              <div class="pipeline-node" id="pipeNode2">
+                <div class="node-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Move <strong>VSP-104</strong> to Done</span>
+                </div>
+                <span class="node-badge" id="pipeStatus2">ACTION</span>
+              </div>
+
+              <div class="pipeline-connector" aria-hidden="true"></div>
+
+              <div class="pipeline-node" id="pipeNode3">
+                <div class="node-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Notify <strong>#releases</strong> channel</span>
+                </div>
+                <span class="node-badge" id="pipeStatus3">WEBHOOK</span>
+              </div>
+
+              <button type="button" class="run-pipeline-btn" id="runPipelineBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Simulate PR Merge Event</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- BENTO CARD 3 (MEDIUM - 5 COLS): KEYBOARD-FIRST TRIAGE SANDBOX -->
+          <article class="bento-card span-5 reveal">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h3 class="card-title">Keyboard-First Triage</h3>
+                <span class="kbd-badge">0ms UI</span>
+              </div>
+              <p class="card-subtitle">
+                Every action is mapped to single-key chords. Click any shortcut pill or press <kbd class="kbd-badge">P</kbd>, <kbd class="kbd-badge">S</kbd>, <kbd class="kbd-badge">A</kbd>, or <kbd class="kbd-badge">L</kbd>.
+              </p>
+            </div>
+
+            <div class="shortcut-sandbox">
+              <div class="sandbox-issue-card">
+                <div>
+                  <div style="font-size:11px; font-family:var(--font-mono); color:var(--text-muted);">VSP-209 · SANDBOX</div>
+                  <div style="font-size:13.5px; font-weight:500; margin-top:2px;">Zero-copy CRDT state hydration</div>
+                </div>
+                <span class="priority-btn prio-normal" id="sandboxBadge">Normal · Todo</span>
+              </div>
+
+              <div class="key-grid">
+                <button type="button" class="key-pill-btn" data-shortcut="P">
+                  <span>Set Urgent</span>
+                  <span class="keycap">P</span>
+                </button>
+                <button type="button" class="key-pill-btn" data-shortcut="S">
+                  <span>Cycle Status</span>
+                  <span class="keycap">S</span>
+                </button>
+                <button type="button" class="key-pill-btn" data-shortcut="A">
+                  <span>Assign to Me</span>
+                  <span class="keycap">A</span>
+                </button>
+                <button type="button" class="key-pill-btn" data-shortcut="L">
+                  <span>Tag Performance</span>
+                  <span class="keycap">L</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- BENTO CARD 4 (LARGE - 7 COLS): MULTIPLAYER SYNC & LIVE THREAD -->
+          <article class="bento-card span-7 reveal">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h3 class="card-title">Multiplayer Sync &amp; Context Threads</h3>
+                <span style="font-size:12px; color:var(--accent-emerald); display:inline-flex; align-items:center; gap:6px;">
+                  <span style="width:7px; height:7px; border-radius:50%; background:var(--accent-emerald); display:inline-block;"></span>
+                  3 teammates active
+                </span>
+              </div>
+              <p class="card-subtitle">
+                Sub-16ms local-first replication keeps specs, live cursors, and engineering threads effortlessly aligned. Post a message below to test instant sync.
+              </p>
+            </div>
+
+            <div class="collab-stage">
+              <div class="floating-cursor" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#9900ff" stroke="#fff" stroke-width="1.5">
+                  <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
+                </svg>
+                <span class="cursor-tag">Elena · Staff Eng</span>
+              </div>
+
+              <div class="thread-list" id="collabThreadList">
+                <div class="thread-msg">
+                  <span class="avatar" style="background: rgba(153,0,255,0.28); color: #e9d5ff;">EV</span>
+                  <div>
+                    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:2px;">
+                      <strong style="color:#fff;">Elena Vance</strong> · 2m ago
+                    </div>
+                    <div>Switched the index buffer to SharedArrayBuffer—frame times dropped from 11ms to 2.4ms.</div>
+                  </div>
+                </div>
+                <div class="thread-msg">
+                  <span class="avatar" style="background: rgba(16,185,129,0.25); color: #a7f3d0;">MK</span>
+                  <div>
+                    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:2px;">
+                      <strong style="color:#fff;">Marcus Kim</strong> · Just now
+                    </div>
+                    <div>Verified on Safari &amp; Chrome. Ready to promote Cycle 24 build to canary.</div>
+                  </div>
+                </div>
+              </div>
+
+              <form class="thread-form" id="collabForm">
+                <input
+                  type="text"
+                  class="quick-add-input"
+                  id="collabInput"
+                  placeholder="Reply to thread in real time..."
+                  aria-label="Reply to multiplayer thread"
+                />
+                <button type="submit" class="btn-primary">Send</button>
+              </form>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FINAL CALL TO ACTION
+         ====================================================================== -->
+    <section class="section" id="cta" style="padding-top: 32px;">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div class="pill-badge" style="margin-bottom: 18px;">
+            <span class="pill-dot">Free for small teams</span>
+            <span>Unlimited issues · Local-first desktop &amp; web</span>
+          </div>
+          <h2 class="section-title" style="max-width: 600px; margin: 0 auto 16px;">
+            Built for teams that ship at the speed of thought
+          </h2>
+          <p class="section-desc" style="max-width: 520px; margin: 0 auto 32px;">
+            Migrate from legacy issue trackers in under 60 seconds with full GitHub, GitLab, and Figma sync.
+          </p>
+          <div class="hero-cta-group" style="margin-bottom: 0;">
+            <button type="button" class="btn-primary" id="ctaGetStartedBtn">Create Workspace — Free</button>
+            <button type="button" class="btn-secondary" id="ctaCmdBtn">Open Command Menu (⌘K)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="brand-icon" style="width:22px; height:22px; border-radius:6px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          </svg>
+        </span>
+        <span>Vesper Systems Inc. · Engineered with precision.</span>
+      </div>
+      <div style="display:flex; gap:24px;">
+        <a href="#workspace-demo" class="nav-link">Product</a>
+        <a href="#features" class="nav-link">Security</a>
+        <a href="#workflows" class="nav-link">Docs</a>
+        <a href="#cta" class="nav-link">Status: 99.99%</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       COMMAND PALETTE OVERLAY (CMD/CTRL + K)
+       ======================================================================== -->
+  <div class="cmd-overlay" id="cmdOverlay" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-modal">
+      <div class="cmd-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ba1a6" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="cmd-input" id="cmdSearchInput" placeholder="Type a command or search actions..." />
+        <span class="kbd-badge">ESC</span>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT INTERACTIVITY ENGINE
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. TOAST NOTIFICATION HELPER
+         ---------------------------------------------------------------------- */
+      const toastContainer = document.getElementById('toastContainer');
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.4">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>${message}</span>
+        `;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2600);
+      }
+
+      /* ----------------------------------------------------------------------
+         2. HERO INTERACTIVE WORKSPACE STATE & RENDERING
+         ---------------------------------------------------------------------- */
+      let issues = [
+        { id: 'VSP-101', title: 'Implement WebGPU timeline scrubbing engine', status: 'in-progress', priority: 'urgent', tag: 'Graphics', span: 'left: 5%; width: 48%;' },
+        { id: 'VSP-102', title: 'Local-first IndexedDB delta sync compression', status: 'in-progress', priority: 'high', tag: 'Sync Core', span: 'left: 22%; width: 54%;' },
+        { id: 'VSP-103', title: 'Sub-millisecond fuzzy search indexer for Cmd+K', status: 'done', priority: 'high', tag: 'UX', span: 'left: 0%; width: 38%;' },
+        { id: 'VSP-104', title: 'Automated GitHub PR merge webhook rules', status: 'todo', priority: 'normal', tag: 'Integrations', span: 'left: 42%; width: 45%;' },
+        { id: 'VSP-105', title: 'End-to-end encrypted workspace key rotation', status: 'todo', priority: 'urgent', tag: 'Security', span: 'left: 58%; width: 40%;' }
+      ];
+
+      let currentView = 'list';
+      let statusFilter = 'all';
+      let highPriorityOnly = false;
+
+      const workspaceContainer = document.getElementById('workspaceContainer');
+      const countAll = document.getElementById('countAll');
+      const countProgress = document.getElementById('countProgress');
+      const countDone = document.getElementById('countDone');
+      const cyclePct = document.getElementById('cyclePct');
+      const cycleProgressBar = document.getElementById('cycleProgressBar');
+
+      function updateMetrics() {
+        const total = issues.length;
+        const inProg = issues.filter(i => i.status === 'in-progress').length;
+        const done = issues.filter(i => i.status === 'done').length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        countAll.textContent = total;
+        countProgress.textContent = inProg;
+        countDone.textContent = done;
+        cyclePct.textContent = `${pct}%`;
+        cycleProgressBar.style.width = `${pct}%`;
+      }
+
+      function getFilteredIssues() {
+        return issues.filter(issue => {
+          if (statusFilter !== 'all' && issue.status !== statusFilter) return false;
+          if (highPriorityOnly && issue.priority === 'normal') return false;
+          return true;
+        });
+      }
+
+      function statusIcon(status) {
+        if (status === 'done') {
+          return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        }
+        if (status === 'in-progress') {
+          return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4"><circle cx="12" cy="12" r="7"></circle></svg>`;
+        }
+        return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#687076" stroke-width="2"><circle cx="12" cy="12" r="7" stroke-dasharray="3 3"></circle></svg>`;
+      }
+
+      function renderWorkspace() {
+        updateMetrics();
+        const filtered = getFilteredIssues();
+
+        if (currentView === 'list') {
+          workspaceContainer.innerHTML = `
+            <div class="issue-list">
+              ${filtered.map(item => `
+                <div class="issue-row">
+                  <div class="issue-left">
+                    <button type="button" class="status-toggle" data-toggle-id="${item.id}" title="Click to cycle status">
+                      ${statusIcon(item.status)}
+                    </button>
+                    <span class="issue-id">${item.id}</span>
+                    <span class="issue-title ${item.status === 'done' ? 'done' : ''}">${item.title}</span>
+                  </div>
+                  <div class="issue-right">
+                    <span class="tag-chip">${item.tag}</span>
+                    <button type="button" class="priority-btn prio-${item.priority}" data-prio-id="${item.id}" title="Click to cycle priority">
+                      ${item.priority.toUpperCase()}
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (currentView === 'board') {
+          const cols = [
+            { key: 'todo', label: 'Todo' },
+            { key: 'in-progress', label: 'In Progress' },
+            { key: 'done', label: 'Completed' }
+          ];
+          workspaceContainer.innerHTML = `
+            <div class="board-grid">
+              ${cols.map(col => {
+                const colItems = filtered.filter(i => i.status === col.key);
+                return `
+                  <div class="board-col">
+                    <div class="board-col-header">
+                      <span>${col.label}</span>
+                      <span class="count-chip">${colItems.length}</span>
+                    </div>
+                    ${colItems.map(item => `
+                      <div class="board-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                          <span class="issue-id">${item.id}</span>
+                          <button type="button" class="priority-btn prio-${item.priority}" data-prio-id="${item.id}">${item.priority}</button>
+                        </div>
+                        <div style="font-size:13px; line-height:1.4;">${item.title}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                          <span class="tag-chip">${item.tag}</span>
+                          <button type="button" class="filter-pill" style="padding:2px 8px; font-size:11px;" data-toggle-id="${item.id}">Advance →</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          workspaceContainer.innerHTML = `
+            <div class="timeline-wrap">
+              <div class="timeline-header">
+                <span>ISSUE</span>
+                <span>MON</span>
+                <span>TUE</span>
+                <span>WED</span>
+                <span>THU</span>
+                <span>FRI</span>
+              </div>
+              ${filtered.map(item => `
+                <div class="timeline-row">
+                  <div style="font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    <span class="issue-id" style="margin-right:6px;">${item.id}</span>${item.title}
+                  </div>
+                  <div class="timeline-track">
+                    <div class="timeline-bar" style="${item.span}">${item.tag} · ${item.status}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      // Event Delegation for Issue Status & Priority Toggles
+      workspaceContainer.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-id]');
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute('data-toggle-id');
+          const issue = issues.find(i => i.id === id);
+          if (issue) {
+            const order = ['todo', 'in-progress', 'done'];
+            issue.status = order[(order.indexOf(issue.status) + 1) % order.length];
+            renderWorkspace();
+            showToast(`${issue.id} moved to ${issue.status.replace('-', ' ')}`);
+          }
+          return;
+        }
+
+        const prioBtn = e.target.closest('[data-prio-id]');
+        if (prioBtn) {
+          const id = prioBtn.getAttribute('data-prio-id');
+          const issue = issues.find(i => i.id === id);
+          if (issue) {
+            const order = ['normal', 'high', 'urgent'];
+            issue.priority = order[(order.indexOf(issue.priority) + 1) % order.length];
+            renderWorkspace();
+            showToast(`${issue.id} priority set to ${issue.priority.toUpperCase()}`);
+          }
+        }
+      });
+
+      // View Switcher (List / Board / Timeline)
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.view-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          currentView = btn.getAttribute('data-view');
+          renderWorkspace();
+        });
+      });
+
+      // Sidebar Status Filter
+      document.querySelectorAll('.sidebar-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          statusFilter = btn.getAttribute('data-filter-status');
+          renderWorkspace();
+        });
+      });
+
+      // High Priority Filter Toggle
+      const filterHighBtn = document.getElementById('filterHighBtn');
+      filterHighBtn.addEventListener('click', () => {
+        highPriorityOnly = !highPriorityOnly;
+        filterHighBtn.classList.toggle('active', highPriorityOnly);
+        renderWorkspace();
+      });
+
+      // Quick Add Issue Form
+      document.getElementById('quickAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('quickAddInput');
+        const val = input.value.trim();
+        if (!val) return;
+        const nextNum = 101 + issues.length;
+        issues.unshift({
+          id: `VSP-${nextNum}`,
+          title: val,
+          status: 'todo',
+          priority: 'high',
+          tag: 'Feature',
+          span: 'left: 15%; width: 50%;'
+        });
+        input.value = '';
+        renderWorkspace();
+        showToast(`Created VSP-${nextNum}`);
+      });
+
+      renderWorkspace();
+
+      /* ----------------------------------------------------------------------
+         3. BENTO CARD 1: INTERACTIVE VELOCITY & SCOPE MORPHING GRAPH
+         ---------------------------------------------------------------------- */
+      const scopeData = {
+        current: {
+          throughput: '94 pts',
+          confidence: '98.2%',
+          cycleTime: '1.4d',
+          line: 'M 10 145 C 90 130, 140 110, 210 92 C 280 74, 350 62, 420 42 C 470 28, 505 22, 530 18',
+          area: 'M 10 145 C 90 130, 140 110, 210 92 C 280 74, 350 62, 420 42 C 470 28, 505 22, 530 18 L 530 165 L 10 165 Z',
+          points: [
+            { x: 10, y: 145, label: 'Day 1: 12 pts' },
+            { x: 140, y: 110, label: 'Day 3: 34 pts' },
+            { x: 280, y: 74, label: 'Day 6: 61 pts' },
+            { x: 420, y: 42, label: 'Day 9: 82 pts' },
+            { x: 530, y: 18, label: 'Day 12: 94 pts' }
+          ]
+        },
+        q4: {
+          throughput: '312 pts',
+          confidence: '94.7%',
+          cycleTime: '1.8d',
+          line: 'M 10 155 C 85 148, 150 96, 230 88 C 310 80, 360 35, 440 28 C 485 24, 510 16, 530 12',
+          area: 'M 10 155 C 85 148, 150 96, 230 88 C 310 80, 360 35, 440 28 C 485 24, 510 16, 530 12 L 530 165 L 10 165 Z',
+          points: [
+            { x: 10, y: 155, label: 'Oct W1: 45 pts' },
+            { x: 150, y: 96, label: 'Oct W4: 128 pts' },
+            { x: 230, y: 88, label: 'Nov W2: 190 pts' },
+            { x: 440, y: 28, label: 'Dec W1: 278 pts' },
+            { x: 530, y: 12, label: 'Dec W4: 312 pts' }
+          ]
+        },
+        infra: {
+          throughput: '68 pts',
+          confidence: '99.5%',
+          cycleTime: '0.9d',
+          line: 'M 10 130 C 95 115, 160 122, 240 85 C 320 48, 390 54, 460 32 C 495 22, 515 24, 530 20',
+          area: 'M 10 130 C 95 115, 160 122, 240 85 C 320 48, 390 54, 460 32 C 495 22, 515 24, 530 20 L 530 165 L 10 165 Z',
+          points: [
+            { x: 10, y: 130, label: 'Sprint A: 14 pts' },
+            { x: 160, y: 122, label: 'Sprint B: 26 pts' },
+            { x: 240, y: 85, label: 'Sprint C: 44 pts' },
+            { x: 460, y: 32, label: 'Sprint D: 61 pts' },
+            { x: 530, y: 20, label: 'Sprint E: 68 pts' }
+          ]
+        }
+      };
+
+      const velocityLine = document.getElementById('velocityLine');
+      const velocityArea = document.getElementById('velocityArea');
+      const velocityNodes = document.getElementById('velocityNodes');
+      const chartTooltip = document.getElementById('chartTooltip');
+
+      function renderVelocityScope(scopeKey) {
+        const data = scopeData[scopeKey];
+        document.getElementById('statThroughput').textContent = data.throughput;
+        document.getElementById('statConfidence').textContent = data.confidence;
+        document.getElementById('statCycleTime').textContent = data.cycleTime;
+
+        velocityLine.setAttribute('d', data.line);
+        velocityArea.setAttribute('d', data.area);
+
+        velocityNodes.innerHTML = data.points.map(pt => `
+          <circle
+            class="data-point"
+            cx="${pt.x}"
+            cy="${pt.y}"
+            r="4.5"
+            fill="#d8b4fe"
+            stroke="#08090a"
+            stroke-width="2"
+            data-label="${pt.label}"
+          />
+        `).join('');
+      }
+
+      velocityNodes.addEventListener('mouseover', (e) => {
+        if (e.target.classList.contains('data-point')) {
+          chartTooltip.textContent = e.target.getAttribute('data-label');
+        }
+      });
+
+      document.querySelectorAll('.scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderVelocityScope(btn.getAttribute('data-scope'));
+        });
+      });
+
+      renderVelocityScope('current');
+
+      /* ----------------------------------------------------------------------
+         4. BENTO CARD 2: WORKFLOW AUTOMATION SIMULATOR
+         ---------------------------------------------------------------------- */
+      let pipelineBusy = false;
+      document.getElementById('runPipelineBtn').addEventListener('click', () => {
+        if (pipelineBusy) return;
+        pipelineBusy = true;
+
+        const steps = [
+          { node: document.getElementById('pipeNode1'), badge: document.getElementById('pipeStatus1'), orig: 'TRIGGER', doneText: 'MERGED' },
+          { node: document.getElementById('pipeNode2'), badge: document.getElementById('pipeStatus2'), orig: 'ACTION', doneText: 'UPDATED' },
+          { node: document.getElementById('pipeNode3'), badge: document.getElementById('pipeStatus3'), orig: 'WEBHOOK', doneText: 'SENT' }
+        ];
+
+        steps.forEach(s => {
+          s.node.classList.remove('running', 'completed');
+          s.badge.textContent = s.orig;
+        });
+
+        steps.forEach((step, idx) => {
+          setTimeout(() => {
+            step.node.classList.add('running');
+            step.badge.textContent = 'RUNNING...';
+          }, idx * 550);
+
+          setTimeout(() => {
+            step.node.classList.remove('running');
+            step.node.classList.add('completed');
+            step.badge.textContent = step.doneText;
+
+            if (idx === steps.length - 1) {
+              const targetIssue = issues.find(i => i.id === 'VSP-104');
+              if (targetIssue && targetIssue.status !== 'done') {
+                targetIssue.status = 'done';
+                renderWorkspace();
+              }
+              showToast('Automation executed: VSP-104 marked Done & Slack notified');
+              pipelineBusy = false;
+            }
+          }, idx * 550 + 450);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         5. BENTO CARD 3: KEYBOARD-FIRST TRIAGE SANDBOX
+         ---------------------------------------------------------------------- */
+      const sandboxBadge = document.getElementById('sandboxBadge');
+      let sandboxPrio = 'Normal';
+      let sandboxStatus = 'Todo';
+      let sandboxAssignee = '';
+
+      function updateSandboxUI() {
+        sandboxBadge.textContent = `${sandboxPrio} · ${sandboxStatus}${sandboxAssignee}`;
+        sandboxBadge.className = 'priority-btn ' + (sandboxPrio === 'Urgent' ? 'prio-urgent' : 'prio-normal');
+      }
+
+      function triggerShortcutAction(key) {
+        const upper = key.toUpperCase();
+        const btn = document.querySelector(`.key-pill-btn[data-shortcut="${upper}"]`);
+        if (btn) {
+          btn.classList.add('pressed');
+          setTimeout(() => btn.classList.remove('pressed'), 180);
+        }
+
+        if (upper === 'P') {
+          sandboxPrio = sandboxPrio === 'Urgent' ? 'Normal' : 'Urgent';
+          showToast(`Shortcut [P]: Priority toggled to ${sandboxPrio}`);
+        } else if (upper === 'S') {
+          const states = ['Todo', 'In Progress', 'Done'];
+          sandboxStatus = states[(states.indexOf(sandboxStatus) + 1) % states.length];
+          showToast(`Shortcut [S]: Status set to ${sandboxStatus}`);
+        } else if (upper === 'A') {
+          sandboxAssignee = sandboxAssignee ? '' : ' · @You';
+          showToast(sandboxAssignee ? 'Shortcut [A]: Assigned to you' : 'Shortcut [A]: Unassigned');
+        } else if (upper === 'L') {
+          showToast('Shortcut [L]: Label "Performance" attached');
+        }
+        updateSandboxUI();
+      }
+
+      document.querySelectorAll('.key-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerShortcutAction(btn.getAttribute('data-shortcut'));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. BENTO CARD 4: MULTIPLAYER THREAD SANDBOX
+         ---------------------------------------------------------------------- */
+      const collabThreadList = document.getElementById('collabThreadList');
+      document.getElementById('collabForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('collabInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const msgEl = document.createElement('div');
+        msgEl.className = 'thread-msg';
+        msgEl.innerHTML = `
+          <span class="avatar" style="background: rgba(96,165,250,0.28); color: #bfdbfe;">YO</span>
+          <div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:2px;">
+              <strong style="color:#fff;">You</strong> · Just now
+            </div>
+            <div>${text.replace(/</g, '&lt;')}</div>
+          </div>
+        `;
+        collabThreadList.appendChild(msgEl);
+        collabThreadList.scrollTop = collabThreadList.scrollHeight;
+        input.value = '';
+        showToast('Message synced across workspace');
+      });
+
+      /* ----------------------------------------------------------------------
+         7. COMMAND PALETTE MODAL (CMD/CTRL + K)
+         ---------------------------------------------------------------------- */
+      const cmdOverlay = document.getElementById('cmdOverlay');
+      const cmdSearchInput = document.getElementById('cmdSearchInput');
+      const cmdList = document.getElementById('cmdList');
+
+      const commands = [
+        { label: 'Switch Workspace to Board View', kbd: 'B', action: () => document.querySelector('[data-view="board"]').click() },
+        { label: 'Switch Workspace to List View', kbd: 'L', action: () => document.querySelector('[data-view="list"]').click() },
+        { label: 'Switch Workspace to Timeline View', kbd: 'T', action: () => document.querySelector('[data-view="timeline"]').click() },
+        { label: 'Simulate GitHub PR Merge Automation', kbd: 'R', action: () => document.getElementById('runPipelineBtn').click() },
+        { label: 'Filter High & Urgent Priority Issues', kbd: 'F', action: () => filterHighBtn.click() },
+        { label: 'Jump to Velocity Telemetry', kbd: 'V', action: () => document.getElementById('features').scrollIntoView({ behavior: 'smooth' }) }
+      ];
+
+      function renderCommands(query = '') {
+        const q = query.toLowerCase();
+        const matches = commands.filter(c => c.label.toLowerCase().includes(q));
+        cmdList.innerHTML = matches.map((c, i) => `
+          <button type="button" class="cmd-item" data-cmd-idx="${i}">
+            <span>${c.label}</span>
+            <span class="kbd-badge">${c.kbd}</span>
+          </button>
+        `).join('');
+
+        cmdList.querySelectorAll('.cmd-item').forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            matches[idx].action();
+            closeCmdModal();
+          });
+        });
+      }
+
+      function openCmdModal() {
+        cmdOverlay.classList.add('open');
+        cmdSearchInput.value = '';
+        renderCommands();
+        setTimeout(() => cmdSearchInput.focus(), 30);
+      }
+
+      function closeCmdModal() {
+        cmdOverlay.classList.remove('open');
+      }
+
+      document.getElementById('openCmdBtn').addEventListener('click', openCmdModal);
+      document.getElementById('heroCmdTrigger').addEventListener('click', openCmdModal);
+      document.getElementById('ctaCmdBtn').addEventListener('click', openCmdModal);
+      document.getElementById('ctaGetStartedBtn').addEventListener('click', () => {
+        showToast('Workspace provisioned — welcome to Vesper!');
+      });
+
+      cmdSearchInput.addEventListener('input', (e) => renderCommands(e.target.value));
+      cmdOverlay.addEventListener('click', (e) => {
+        if (e.target === cmdOverlay) closeCmdModal();
+      });
+
+      // Global Keyboard Shortcuts (Cmd/Ctrl+K, Escape, and Triage Keys when not typing)
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          cmdOverlay.classList.contains('open') ? closeCmdModal() : openCmdModal();
+          return;
+        }
+        if (e.key === 'Escape' && cmdOverlay.classList.contains('open')) {
+          closeCmdModal();
+          return;
+        }
+        const activeTag = document.activeElement.tagName.toLowerCase();
+        if (activeTag !== 'input' && activeTag !== 'textarea' && !cmdOverlay.classList.contains('open')) {
+          if (['p', 's', 'a', 'l'].includes(e.key.toLowerCase())) {
+            triggerShortcutAction(e.key);
+          }
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         8. SCROLL-TRIGGERED ANIMATIONS, PARALLAX GLOW & CARD SPOTLIGHTS
+         ---------------------------------------------------------------------- */
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach((el, idx) => {
+        el.style.transitionDelay = `${Math.min(idx * 55, 240)}ms`;
+        observer.observe(el);
+      });
+
+      // Mouse-tracking radial spotlight on Bento cards
+      document.querySelectorAll('.bento-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Subtle scroll-linked hero glow shift
+      const heroGlow = document.getElementById('heroGlow');
+      window.addEventListener('scroll', () => {
+        const y = Math.min(window.scrollY, 500);
+        heroGlow.style.transform = `translate(-50%, ${y * 0.22}px) scale(${1 + y * 0.0003})`;
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
